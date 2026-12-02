@@ -187,11 +187,6 @@ export default defineConfig({
 
 Also supports `.js`, `.mjs`, and `.json` formats.
 
-Set `orientation` for both `capture` and `frame`, and `frame.textPosition` for
-the text overlay. Pass the file to `frame` with `--config <path>`. Explicit CLI
-flags override the config; use `--landscape` or `--no-landscape` to select an
-orientation. Without config or flags, the defaults are `portrait` and `bottom`.
-
 ## CLI Reference
 
 ### `appshots frame <input>`
