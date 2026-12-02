@@ -253,21 +253,39 @@ async function frameWithDevice(
   }
   const { body: bodyColor, ring: ringColor } = resolveFrameColor(opts.frameColor);
 
-  // Phone dimensions — proportional to canvas width
-  const phoneW = Math.round(canvasW * fc.phoneScale);
-  const bezel = Math.round(phoneW * fc.bezelWidth);
-  const screenW = phoneW - bezel * 2;
+  const fitTablet = spec.platform === 'android' && spec.category === 'tablet';
+  // Wide tablet exports need smaller type relative to their canvas width
+  const typographyWidth = fitTablet && orientation === 'landscape' ? Math.round(canvasH * 0.75) : canvasW;
+  const text = hasOverlay ? buildDeviceText(canvasW, canvasH, title, subtitle, opts, typographyWidth) : null;
+  const screenshot = sharp(input);
   const nativeW = orientation === 'portrait' ? spec.width : spec.height;
   const nativeH = orientation === 'portrait' ? spec.height : spec.width;
-  const screenH = Math.round(screenW * (nativeH / nativeW));
+  const metadata = fitTablet ? await screenshot.metadata() : null;
+  const aspect = (metadata?.height ?? nativeH) / (metadata?.width ?? nativeW);
+
+  // Fit Android tablets in the space left by the text
+  const margin = Math.round(canvasH * 0.045);
+  const regionTop = text && opts.textPosition === 'top' ? text.bottom + margin : margin;
+  const regionBottom = text && opts.textPosition === 'bottom' ? text.top - margin : canvasH - margin;
+  const heightPerWidth = aspect * (1 - 2 * fc.bezelWidth) + 2 * fc.bezelWidth;
+  const maxWidth = Math.round(canvasW * fc.phoneScale);
+  const phoneW = fitTablet
+    ? Math.min(maxWidth, Math.floor((regionBottom - regionTop) / heightPerWidth))
+    : maxWidth;
+  const bezel = Math.round(phoneW * fc.bezelWidth);
+  const screenW = phoneW - bezel * 2;
+  const screenH = Math.round(screenW * aspect);
+  if (screenW < 1 || screenH < 1) throw new Error('Not enough space for the device frame');
   const phoneH = screenH + bezel * 2;
 
   // Center horizontally
   const phoneX = Math.round((canvasW - phoneW) / 2);
 
-  // Vertical position — phone extends beyond canvas edge
+  // Non-Android-tablet frames retain their existing edge crop
   let phoneY: number;
-  if (opts.textPosition === 'top') {
+  if (fitTablet) {
+    phoneY = Math.round((regionTop + regionBottom - phoneH) / 2);
+  } else if (opts.textPosition === 'top') {
     // Phone from bottom: extends below canvas
     phoneY = canvasH - phoneH + Math.round(phoneH * 0.056);
   } else {
@@ -279,9 +297,8 @@ async function frameWithDevice(
   const screenRadius = Math.round(phoneW * fc.screenRadius);
   const ringWidth = Math.max(2, Math.round(phoneW * 0.008));
 
-  // Resize screenshot to screen area (crop from top, like object-position: top)
-  const resizedScreenshot = await sharp(input)
-    .resize(screenW, screenH, { fit: 'cover', position: 'top' })
+  const resizedScreenshot = await screenshot
+    .resize(screenW, screenH, { fit: fitTablet ? 'fill' : 'cover', position: 'top' })
     .png()
     .toBuffer();
 
@@ -313,7 +330,7 @@ async function frameWithDevice(
   </svg>`;
 
   // Notch + home bar overlay
-  const overlaysSvg = buildPhoneOverlaysSvg(
+  const overlaysSvg = fitTablet ? null : buildPhoneOverlaysSvg(
     canvasW, canvasH, phoneX, phoneY, phoneW, phoneH, bezel, fc,
   );
 
@@ -325,12 +342,8 @@ async function frameWithDevice(
     );
   }
 
-  // Text overlay
-  const textSvg = hasOverlay
-    ? buildDeviceTextSvg(canvasW, canvasH, title, subtitle, opts)
-    : null;
 
-  // Composite: bg → pattern → shadow → phone body → screen → overlays → text
+  // Composite: bg → pattern → shadow → device body → screen → overlays → text
   const layers: sharp.OverlayOptions[] = [];
 
   if (patternSvg) {
@@ -349,10 +362,11 @@ async function frameWithDevice(
     left: phoneX + bezel,
   });
 
-  layers.push({ input: Buffer.from(overlaysSvg), top: 0, left: 0 });
-
-  if (textSvg) {
-    layers.push({ input: Buffer.from(textSvg), top: 0, left: 0 });
+  if (overlaysSvg) {
+    layers.push({ input: Buffer.from(overlaysSvg), top: 0, left: 0 });
+  }
+  if (text) {
+    layers.push({ input: Buffer.from(text.svg), top: 0, left: 0 });
   }
 
   const bg = await sharp(Buffer.from(bgSvg)).png().toBuffer();
@@ -447,16 +461,17 @@ async function buildPhoneShadow(
 
 // ─── Device-mode text overlay ──────────────────────────────
 
-function buildDeviceTextSvg(
+function buildDeviceText(
   canvasW: number,
   canvasH: number,
   title: string | undefined,
   subtitle: string | undefined,
   opts: FrameOptions,
-): string {
+  typographyWidth: number,
+): { svg: string; top: number; bottom: number } {
   const cx = Math.round(canvasW / 2);
-  let titleFontSize = Math.round(canvasW * opts.titleSize);
-  const subtitleFontSize = Math.round(canvasW * opts.subtitleSize);
+  let titleFontSize = Math.round(typographyWidth * opts.titleSize);
+  const subtitleFontSize = Math.round(typographyWidth * opts.subtitleSize);
 
   let titleLines = title ? splitLines(title) : [];
   if (title && opts.autoFitTitle) {
@@ -474,6 +489,14 @@ function buildDeviceTextSvg(
   const subtitleLineH = Math.round(subtitleFontSize * SUBTITLE_LINE_HEIGHT);
 
   let textElements = '';
+  let top = canvasH;
+  let bottom = 0;
+  function addText(lines: string[], y: number, size: number, lineHeight: number, attrs: string) {
+    textElements += renderMultilineText(lines, cx, y, size, lineHeight, attrs);
+    top = Math.min(top, y - size);
+    const lastBaseline = y + (lines.length - 1) * Math.round(size * lineHeight);
+    bottom = Math.max(bottom, lastBaseline + Math.ceil(size * 0.25));
+  }
 
   if (opts.textPosition === 'top') {
     const topPad = Math.round(canvasH * 0.072);
@@ -481,13 +504,13 @@ function buildDeviceTextSvg(
 
     if (title) {
       y += Math.round(titleFontSize * opts.titleLineHeight);
-      textElements += renderMultilineText(titleLines, cx, y, titleFontSize, opts.titleLineHeight, titleAttrs);
+      addText(titleLines, y, titleFontSize, opts.titleLineHeight, titleAttrs);
       y += (titleLines.length - 1) * Math.round(titleFontSize * opts.titleLineHeight);
     }
 
     if (subtitle) {
       y += Math.round(titleFontSize * 0.4) + subtitleFontSize;
-      textElements += renderMultilineText(subtitleLines, cx, y, subtitleFontSize, SUBTITLE_LINE_HEIGHT, subtitleAttrs);
+      addText(subtitleLines, y, subtitleFontSize, SUBTITLE_LINE_HEIGHT, subtitleAttrs);
     }
   } else {
     const bottomPad = Math.round(canvasH * 0.086);
@@ -495,20 +518,21 @@ function buildDeviceTextSvg(
 
     if (subtitle) {
       const subFirstLineY = y - (subtitleLines.length - 1) * subtitleLineH;
-      textElements += renderMultilineText(subtitleLines, cx, subFirstLineY, subtitleFontSize, SUBTITLE_LINE_HEIGHT, subtitleAttrs);
+      addText(subtitleLines, subFirstLineY, subtitleFontSize, SUBTITLE_LINE_HEIGHT, subtitleAttrs);
       y = subFirstLineY - Math.round(subtitleFontSize * 1.8);
     }
 
     if (title) {
       const lineH = Math.round(titleFontSize * opts.titleLineHeight);
       const firstLineY = y - (titleLines.length - 1) * lineH;
-      textElements += renderMultilineText(titleLines, cx, firstLineY, titleFontSize, opts.titleLineHeight, titleAttrs);
+      addText(titleLines, firstLineY, titleFontSize, opts.titleLineHeight, titleAttrs);
     }
   }
 
-  return `<svg width="${canvasW}" height="${canvasH}" xmlns="http://www.w3.org/2000/svg">
+  const svg = `<svg width="${canvasW}" height="${canvasH}" xmlns="http://www.w3.org/2000/svg">
     ${textElements}
   </svg>`;
+  return { svg, top, bottom };
 }
 
 function renderMultilineText(
