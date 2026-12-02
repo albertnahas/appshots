@@ -1,12 +1,31 @@
 import { describe, it, expect } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import sharp from 'sharp';
 import { firstFamily } from '../src/core/fonts.js';
 import { estimateTextWidth, computeAutoFit, splitLines, frameScreenshot } from '../src/core/framer.js';
 import { frameOptionsSchema } from '../src/types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = join(__dirname, '../examples/raw');
+
+describe('Android emulator presets', () => {
+  it.each([
+    ['medium_tablet', 'landscape', 2560, 1600],
+    ['medium_tablet', 'portrait', 1600, 2560],
+    ['medium_phone', 'portrait', 1080, 2400],
+    ['medium_phone', 'landscape', 2400, 1080],
+  ] as const)('exports a %s %s PNG at the Google Play size', async (device, orientation, width, height) => {
+    const image = await frameScreenshot({
+      input: join(RAW_DIR, 'dish-details.png'),
+      device,
+      orientation,
+      title: 'Welcome',
+    });
+
+    expect(await sharp(image).metadata()).toMatchObject({ format: 'png', width, height });
+  });
+});
 
 // ─── firstFamily ──────────────────────────────────────────
 

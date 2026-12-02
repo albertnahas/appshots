@@ -177,6 +177,16 @@ export const devices: DeviceSpec[] = [
     dpr: 3,
   },
   {
+    name: 'Android Medium Phone',
+    slug: 'medium_phone',
+    width: 1080,
+    height: 2400,
+    platform: 'android',
+    category: 'phone',
+    devices: ['Android Emulator Medium Phone'],
+    dpr: 3,
+  },
+  {
     name: 'Android 7" Tablet',
     slug: 'android-tablet-7',
     width: 1200,
@@ -194,6 +204,16 @@ export const devices: DeviceSpec[] = [
     platform: 'android',
     category: 'tablet',
     devices: ['10" Android tablet'],
+    dpr: 2,
+  },
+  {
+    name: 'Android Medium Tablet',
+    slug: 'medium_tablet',
+    width: 1600,
+    height: 2560,
+    platform: 'android',
+    category: 'tablet',
+    devices: ['Android Emulator Medium Tablet'],
     dpr: 2,
   },
 
