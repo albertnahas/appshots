@@ -54,7 +54,9 @@ export async function frameCommand(
     process.exit(1);
   }
 
-  const orientation = opts.landscape ? 'landscape' : 'portrait';
+  const orientation = opts.landscape === undefined
+    ? config?.orientation ?? 'portrait'
+    : opts.landscape ? 'landscape' : 'portrait';
   const outputDir = opts.output ?? config?.output ?? './screenshots/framed';
   mkdirSync(outputDir, { recursive: true });
 

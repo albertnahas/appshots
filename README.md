@@ -139,6 +139,7 @@ import { defineConfig } from 'appshots';
 
 export default defineConfig({
   devices: ['iphone-6.9', 'ipad-13'],
+  orientation: 'portrait', // use 'landscape' for wide screenshots
 
   frame: {
     background: 'linear-gradient(135deg, #667eea, #764ba2)',
@@ -185,6 +186,11 @@ export default defineConfig({
 ```
 
 Also supports `.js`, `.mjs`, and `.json` formats.
+
+Set `orientation` for both `capture` and `frame`, and `frame.textPosition` for
+the text overlay. Pass the file to `frame` with `--config <path>`. Explicit CLI
+flags override the config; use `--landscape` or `--no-landscape` to select an
+orientation. Without config or flags, the defaults are `portrait` and `bottom`.
 
 ## CLI Reference
 

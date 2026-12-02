@@ -63,6 +63,7 @@ export type FrameOptions = z.infer<typeof frameOptionsSchema>;
 
 export const configSchema = z.object({
   devices: z.array(z.string()).default(['iphone-6.9']),
+  orientation: z.enum(['portrait', 'landscape']).optional(),
   frame: frameOptionsSchema.partial().default({}),
   capture: z
     .object({
