@@ -297,21 +297,10 @@ If the requested font isn't installed, appshots warns once per batch (or throws 
 | `ipad-11` | 1668 x 2388 | iPad Pro 11", iPad Air |
 | `android-phone` | 1080 x 1920 | Standard Android (16:9) |
 | `android-phone-tall` | 1080 x 2400 | Modern Android (20:9) |
-| `medium_phone` | 1080 x 2400 | Android Emulator Medium Phone |
 | `android-tablet-10` | 1600 x 2560 | 10" Android tablet |
-| `medium_tablet` | 1600 x 2560 | Android Emulator Medium Tablet |
 | `mac` | 2880 x 1800 | MacBook Pro |
 
-Run `appshots devices` for the full list, including Apple Watch, Apple TV, and Vision Pro.
-
-For screenshots from the Android emulator's `medium_phone` and `medium_tablet` profiles:
-
-```bash
-appshots frame phone.png --device medium_phone
-appshots frame tablet.png --device medium_tablet --landscape
-```
-
-The phone example exports a 1080 × 2400 PNG. The tablet example exports a 2560 × 1600 PNG for both the 7-inch and 10-inch tablet sections in Google Play Console. Add or omit `--landscape` to match the source screenshot's orientation.
+Run `appshots devices` for all 26 presets including Apple Watch, Apple TV, and Vision Pro.
 
 ## Programmatic API
 
