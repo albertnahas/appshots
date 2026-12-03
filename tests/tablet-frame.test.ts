@@ -12,6 +12,8 @@ it.each([
   ['android-tablet-10', 'bottom', 1600, 2560],
   ['android-tablet-7', 'top', 1920, 1200],
   ['android-tablet-10', 'bottom', 2560, 1600],
+  ['ipad-13', 'top', 2752, 2064],
+  ['ipad-13', 'bottom', 2752, 2064],
 ] as const)('%s fits the full screen and leaves space for %s text', async (device, textPosition, width, height) => {
   const dir = await mkdtemp(join(tmpdir(), 'appshots-tablet-'));
   try {
@@ -28,6 +30,7 @@ it.each([
 
     const png = await frameScreenshot({ input, device, orientation: landscape ? 'landscape' : 'portrait', title: 'Tablet', subtitle: 'First line\nSecond line', options: {
       background: '#ff00ff', shadow: false, textPosition,
+      titleColor: '#ffff00', subtitleColor: '#ffff00',
     } });
     const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     expect([info.width, info.height]).toEqual([width, height]);
@@ -39,6 +42,18 @@ it.each([
     const screenBottom = rows.lastIndexOf(topBottomColor);
     expect(screenTop).toBeGreaterThan(height * 0.035);
     expect(screenBottom).toBeLessThan(height * 0.965);
+    const textRows = new Set<number>();
+    for (let i = 0; i < data.length; i += 3) {
+      if (data[i] === 255 && data[i + 1] === 255 && data[i + 2] === 0) {
+        textRows.add(Math.floor(i / 3 / width));
+      }
+    }
+    expect(textRows.size).toBeGreaterThan(0);
+    if (textPosition === 'top') {
+      expect(Math.max(...textRows)).toBeLessThan(screenTop - height * 0.04);
+    } else {
+      expect(Math.min(...textRows)).toBeGreaterThan(screenBottom + height * 0.04);
+    }
     const middle = Math.round((screenTop + screenBottom) / 2);
     const edgePixels = Array.from({ length: width }, (_, x) => pixel(x, middle));
     expect(edgePixels.indexOf(sideColor)).toBeGreaterThan(0);

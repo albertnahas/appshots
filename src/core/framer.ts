@@ -253,7 +253,7 @@ async function frameWithDevice(
   }
   const { body: bodyColor, ring: ringColor } = resolveFrameColor(opts.frameColor);
 
-  const fitTablet = spec.platform === 'android' && spec.category === 'tablet';
+  const fitTablet = spec.category === 'tablet';
   // Wide tablet exports need smaller type relative to their canvas width
   const typographyWidth = fitTablet && orientation === 'landscape' ? Math.round(canvasH * 0.75) : canvasW;
   const text = hasOverlay ? buildDeviceText(canvasW, canvasH, title, subtitle, opts, typographyWidth) : null;
@@ -263,7 +263,7 @@ async function frameWithDevice(
   const metadata = fitTablet ? await screenshot.metadata() : null;
   const aspect = (metadata?.height ?? nativeH) / (metadata?.width ?? nativeW);
 
-  // Fit Android tablets in the space left by the text
+  // Fit tablets in the space left by the text
   const margin = Math.round(canvasH * 0.045);
   const regionTop = text && opts.textPosition === 'top' ? text.bottom + margin : margin;
   const regionBottom = text && opts.textPosition === 'bottom' ? text.top - margin : canvasH - margin;
@@ -281,7 +281,7 @@ async function frameWithDevice(
   // Center horizontally
   const phoneX = Math.round((canvasW - phoneW) / 2);
 
-  // Non-Android-tablet frames retain their existing edge crop
+  // Phone frames retain their existing edge crop
   let phoneY: number;
   if (fitTablet) {
     phoneY = Math.round((regionTop + regionBottom - phoneH) / 2);
