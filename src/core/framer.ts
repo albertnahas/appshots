@@ -366,7 +366,23 @@ async function frameWithDevice(
     layers.push({ input: Buffer.from(overlaysSvg), top: 0, left: 0 });
   }
   if (text) {
-    layers.push({ input: Buffer.from(text.svg), top: 0, left: 0 });
+    let layer: { input: Buffer; top: number; left: number } = {
+      input: Buffer.from(text.svg), top: 0, left: 0,
+    };
+    if (spec.slug === 'iphone-6.3' && orientation === 'portrait') {
+      // Center the visible glyphs, not the font's line boxes
+      const { data, info } = await sharp(layer.input).trim().png().toBuffer({ resolveWithObject: true });
+      const gapStart = opts.textPosition === 'top' ? 0 : Math.ceil(phoneY + phoneH + ringWidth / 2);
+      const gapEnd = opts.textPosition === 'top' ? Math.floor(phoneY - ringWidth / 2) : canvasH;
+      if (info.height <= gapEnd - gapStart) {
+        layer = {
+          input: data,
+          top: Math.round((gapStart + gapEnd - info.height) / 2),
+          left: -(info.trimOffsetLeft ?? 0),
+        };
+      }
+    }
+    layers.push(layer);
   }
 
   const bg = await sharp(Buffer.from(bgSvg)).png().toBuffer();
