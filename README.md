@@ -139,6 +139,7 @@ import { defineConfig } from 'appshots';
 
 export default defineConfig({
   devices: ['iphone-6.9', 'ipad-13'],
+  orientation: 'portrait', // use 'landscape' for wide screenshots
 
   frame: {
     background: 'linear-gradient(135deg, #667eea, #764ba2)',
@@ -297,6 +298,7 @@ If the requested font isn't installed, appshots warns once per batch (or throws 
 | `ipad-11` | 1668 x 2388 | iPad Pro 11", iPad Air |
 | `android-phone` | 1080 x 1920 | Standard Android (16:9) |
 | `android-phone-tall` | 1080 x 2400 | Modern Android (20:9) |
+| `android-tablet-7` | 1200 x 1920 | 7" Android tablet (10:16) |
 | `android-tablet-10` | 1600 x 2560 | 10" Android tablet |
 | `mac` | 2880 x 1800 | MacBook Pro |
 
