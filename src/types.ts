@@ -51,6 +51,7 @@ export const frameOptionsSchema = z.object({
   autoFitTitle: z.boolean().default(false),
   shadow: z.boolean().default(true),
   deviceFrame: z.boolean().default(true),
+  neutralFrame: z.boolean().optional(),
   frameColor: z.string().default('black'),
   textPosition: z.enum(['top', 'bottom']).default('bottom'),
   pattern: z.string().optional(),

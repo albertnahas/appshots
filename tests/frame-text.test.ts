@@ -12,6 +12,33 @@ const devices = [
   ['ipad-13', 'landscape', 2752, 2064],
 ] as const;
 
+it.each([
+  ['iphone-6.3', 'portrait', 1206, 2622],
+  ['ipad-13', 'landscape', 2752, 2064],
+] as const)('renders %s with a neutral frame and preserves the input proportions', async (device, orientation, width, height) => {
+  const dir = await mkdtemp(join(tmpdir(), 'appshots-frame-device-'));
+  try {
+    const input = join(dir, 'screen.png');
+    const [w, h] = orientation === 'portrait' ? [500, 1000] : [1000, 500];
+    await sharp({ create: { width: w, height: h, channels: 3, background: '#00ff00' } }).png().toFile(input);
+    const output = await frameScreenshot({ input, device, orientation, options: { shadow: false, neutralFrame: true } });
+    const { data, info } = await sharp(output).raw().toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height, info.channels]).toEqual([width, height, 3]);
+    const isScreen = (x: number, y: number) => {
+      const i = (y * width + x) * 3;
+      return data[i] === 0 && data[i + 1] === 255 && data[i + 2] === 0;
+    };
+    const screenW = Array.from({ length: width }, (_, x) => x).filter((x) => isScreen(x, height / 2)).length;
+    const screenH = Array.from({ length: height }, (_, y) => y).filter((y) => isScreen(width / 2, y)).length;
+    expect(screenW).toBeGreaterThan(0);
+    expect(Math.abs(screenH - screenW * h / w)).toBeLessThan(2);
+    expect(isScreen(width / 2, 0)).toBe(false);
+    expect(isScreen(width / 2, height - 1)).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 it.each(devices.flatMap((row) => (['top', 'bottom'] as const).map((position) => [...row, position] as const)))(
   '%s %s (%ix%i) centers the text at the %s', async (device, orientation, expectedWidth, expectedHeight, textPosition) => {
   const dir = await mkdtemp(join(tmpdir(), 'appshots-frame-text-'));

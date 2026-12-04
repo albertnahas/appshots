@@ -22,6 +22,7 @@ interface FrameCommandOptions {
   config?: string;
   shadow?: boolean;
   deviceFrame?: boolean;
+  neutralFrame?: boolean;
   frameColor?: string;
   pattern?: string;
   patternOpacity?: string;
@@ -74,6 +75,7 @@ export async function frameCommand(
     ...(opts.borderRadius && { borderRadius: parseFloat(opts.borderRadius) }),
     ...(opts.shadow !== undefined && { shadow: opts.shadow }),
     ...(opts.deviceFrame !== undefined && { deviceFrame: opts.deviceFrame }),
+    ...(opts.neutralFrame !== undefined && { neutralFrame: opts.neutralFrame }),
     ...(opts.frameColor && { frameColor: opts.frameColor }),
     ...(opts.pattern && { pattern: opts.pattern }),
     ...(opts.patternOpacity && { patternOpacity: parseFloat(opts.patternOpacity) }),

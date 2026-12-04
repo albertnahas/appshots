@@ -203,6 +203,7 @@ Also supports `.js`, `.mjs`, and `.json` formats.
 | `--landscape` | Landscape orientation | — |
 | `--no-shadow` | Disable drop shadow | — |
 | `--no-device-frame` | Disable device frame bezel | — |
+| `--neutral-frame` | Fit the screenshot in a bezel without a camera cutout or navigation overlays | — |
 | `--frame-color <color>` | Frame color: `black`, `silver`, `gold`, `blue`, `red`, `white`, or hex | `black` |
 | `--pattern <name>` | Background pattern: `dots`, `grid`, `diagonal`, `waves`, `diamonds`, `cross-dots` | — |
 | `--pattern-opacity <ratio>` | Pattern opacity (0–1) | `0.1` |

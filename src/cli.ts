@@ -28,6 +28,7 @@ program
   .option('--no-landscape', 'portrait orientation')
   .option('--no-shadow', 'disable drop shadow')
   .option('--no-device-frame', 'disable device frame bezel')
+  .option('--neutral-frame', 'fit the screenshot in a neutral bezel without device-specific overlays')
   .option('--frame-color <color>', 'device frame color (black, silver, gold, blue, red, white, or hex)')
   .option('--pattern <name>', 'background pattern (dots, grid, diagonal, waves, diamonds, cross-dots)')
   .option('--pattern-opacity <ratio>', 'pattern opacity (0-1)')

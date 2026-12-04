@@ -37,7 +37,21 @@ interface DeviceFrameConfig {
   phoneScale: number; // phone width as ratio of canvas width
 }
 
-function getFrameConfig(spec: DeviceSpec): DeviceFrameConfig {
+function getFrameConfig(spec: DeviceSpec, neutral = false): DeviceFrameConfig {
+  if (neutral) {
+    return {
+      bezelWidth: 0.025,
+      bodyRadius: 0.06,
+      screenRadius: 0.045,
+      dynamicIsland: false,
+      homeButton: false,
+      notchWidth: 0,
+      notchHeight: 0,
+      homeBarWidth: 0,
+      homeBarHeight: 0,
+      phoneScale: spec.category === 'tablet' ? 0.88 : 0.775,
+    };
+  }
   if (spec.platform === 'ios' && spec.category === 'phone') {
     const isOlder = spec.slug === 'iphone-5.5' || spec.slug === 'iphone-4.7';
     if (isOlder) {
@@ -247,29 +261,30 @@ async function frameWithDevice(
   hasOverlay: boolean,
   orientation: string,
 ): Promise<Buffer> {
-  const fc = getFrameConfig(spec);
+  const fc = getFrameConfig(spec, opts.neutralFrame);
   if (opts.phoneScale !== undefined) {
     fc.phoneScale = opts.phoneScale;
   }
   const { body: bodyColor, ring: ringColor } = resolveFrameColor(opts.frameColor);
 
-  const fitTablet = spec.category === 'tablet';
+  const isTablet = spec.category === 'tablet';
+  const fitDevice = isTablet || opts.neutralFrame;
   // Wide tablet exports need smaller type relative to their canvas width
-  const typographyWidth = fitTablet && orientation === 'landscape' ? Math.round(canvasH * 0.75) : canvasW;
+  const typographyWidth = isTablet && orientation === 'landscape' ? Math.round(canvasH * 0.75) : canvasW;
   const text = hasOverlay ? buildDeviceText(canvasW, canvasH, title, subtitle, opts, typographyWidth) : null;
   const screenshot = sharp(input);
   const nativeW = orientation === 'portrait' ? spec.width : spec.height;
   const nativeH = orientation === 'portrait' ? spec.height : spec.width;
-  const metadata = fitTablet ? await screenshot.metadata() : null;
+  const metadata = fitDevice ? await screenshot.metadata() : null;
   const aspect = (metadata?.height ?? nativeH) / (metadata?.width ?? nativeW);
 
-  // Fit tablets in the space left by the text
+  // Fit tablets and neutral frames in the space left by the text
   const margin = Math.round(canvasH * 0.045);
   const regionTop = text && opts.textPosition === 'top' ? text.bottom + margin : margin;
   const regionBottom = text && opts.textPosition === 'bottom' ? text.top - margin : canvasH - margin;
   const heightPerWidth = aspect * (1 - 2 * fc.bezelWidth) + 2 * fc.bezelWidth;
   const maxWidth = Math.round(canvasW * fc.phoneScale);
-  const phoneW = fitTablet
+  const phoneW = fitDevice
     ? Math.min(maxWidth, Math.floor((regionBottom - regionTop) / heightPerWidth))
     : maxWidth;
   const bezel = Math.round(phoneW * fc.bezelWidth);
@@ -283,7 +298,7 @@ async function frameWithDevice(
 
   // Phone frames retain their existing edge crop
   let phoneY: number;
-  if (fitTablet) {
+  if (fitDevice) {
     phoneY = Math.round((regionTop + regionBottom - phoneH) / 2);
   } else if (opts.textPosition === 'top') {
     // Phone from bottom: extends below canvas
@@ -298,7 +313,7 @@ async function frameWithDevice(
   const ringWidth = Math.max(2, Math.round(phoneW * 0.008));
 
   const resizedScreenshot = await screenshot
-    .resize(screenW, screenH, { fit: fitTablet ? 'fill' : 'cover', position: 'top' })
+    .resize(screenW, screenH, { fit: fitDevice ? 'fill' : 'cover', position: 'top' })
     .png()
     .toBuffer();
 
@@ -330,7 +345,7 @@ async function frameWithDevice(
   </svg>`;
 
   // Notch + home bar overlay
-  const overlaysSvg = fitTablet ? null : buildPhoneOverlaysSvg(
+  const overlaysSvg = fitDevice ? null : buildPhoneOverlaysSvg(
     canvasW, canvasH, phoneX, phoneY, phoneW, phoneH, bezel, fc,
   );
 
