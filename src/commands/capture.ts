@@ -43,7 +43,9 @@ export async function captureCommand(
     process.exit(1);
   }
 
-  const orientation = opts.landscape ? 'landscape' : 'portrait';
+  const orientation = opts.landscape === undefined
+    ? config?.orientation ?? 'portrait'
+    : opts.landscape ? 'landscape' : 'portrait';
   const outputDir = opts.output ?? config?.output ?? './screenshots';
 
   const spinner = ora(

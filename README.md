@@ -139,6 +139,7 @@ import { defineConfig } from 'appshots';
 
 export default defineConfig({
   devices: ['iphone-6.9', 'ipad-13'],
+  orientation: 'portrait', // use 'landscape' for wide screenshots
 
   frame: {
     background: 'linear-gradient(135deg, #667eea, #764ba2)',
@@ -202,6 +203,7 @@ Also supports `.js`, `.mjs`, and `.json` formats.
 | `--landscape` | Landscape orientation | — |
 | `--no-shadow` | Disable drop shadow | — |
 | `--no-device-frame` | Disable device frame bezel | — |
+| `--neutral-frame` | Fit the screenshot in a bezel without a camera cutout or navigation overlays | — |
 | `--frame-color <color>` | Frame color: `black`, `silver`, `gold`, `blue`, `red`, `white`, or hex | `black` |
 | `--pattern <name>` | Background pattern: `dots`, `grid`, `diagonal`, `waves`, `diamonds`, `cross-dots` | — |
 | `--pattern-opacity <ratio>` | Pattern opacity (0–1) | `0.1` |
@@ -297,6 +299,7 @@ If the requested font isn't installed, appshots warns once per batch (or throws 
 | `ipad-11` | 1668 x 2388 | iPad Pro 11", iPad Air |
 | `android-phone` | 1080 x 1920 | Standard Android (16:9) |
 | `android-phone-tall` | 1080 x 2400 | Modern Android (20:9) |
+| `android-tablet-7` | 1200 x 1920 | 7" Android tablet (10:16) |
 | `android-tablet-10` | 1600 x 2560 | 10" Android tablet |
 | `mac` | 2880 x 1800 | MacBook Pro |
 

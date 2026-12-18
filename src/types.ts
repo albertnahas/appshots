@@ -51,6 +51,7 @@ export const frameOptionsSchema = z.object({
   autoFitTitle: z.boolean().default(false),
   shadow: z.boolean().default(true),
   deviceFrame: z.boolean().default(true),
+  neutralFrame: z.boolean().optional(),
   frameColor: z.string().default('black'),
   textPosition: z.enum(['top', 'bottom']).default('bottom'),
   pattern: z.string().optional(),
@@ -63,6 +64,7 @@ export type FrameOptions = z.infer<typeof frameOptionsSchema>;
 
 export const configSchema = z.object({
   devices: z.array(z.string()).default(['iphone-6.9']),
+  orientation: z.enum(['portrait', 'landscape']).optional(),
   frame: frameOptionsSchema.partial().default({}),
   capture: z
     .object({

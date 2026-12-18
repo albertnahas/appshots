@@ -25,12 +25,14 @@ program
   .option('--padding <ratio>', 'padding ratio (0-0.4)')
   .option('--border-radius <ratio>', 'corner radius ratio (0-0.2)')
   .option('--landscape', 'landscape orientation')
+  .option('--no-landscape', 'portrait orientation')
   .option('--no-shadow', 'disable drop shadow')
   .option('--no-device-frame', 'disable device frame bezel')
+  .option('--neutral-frame', 'fit the screenshot in a neutral bezel without device-specific overlays')
   .option('--frame-color <color>', 'device frame color (black, silver, gold, blue, red, white, or hex)')
   .option('--pattern <name>', 'background pattern (dots, grid, diagonal, waves, diamonds, cross-dots)')
   .option('--pattern-opacity <ratio>', 'pattern opacity (0-1)')
-  .option('--text-position <pos>', 'text position: top or bottom', 'bottom')
+  .option('--text-position <pos>', 'text position: top or bottom')
   .option('--title-size <ratio>', 'title size as ratio of canvas width (0–0.2)')
   .option('--subtitle-size <ratio>', 'subtitle size as ratio of canvas width (0–0.1)')
   .option('--title-weight <weight>', 'title font-weight 100–900')
@@ -54,6 +56,7 @@ program
   .option('-p, --path <paths...>', 'URL paths to capture (e.g., /home /about)')
   .option('-o, --output <dir>', 'output directory')
   .option('--landscape', 'landscape orientation')
+  .option('--no-landscape', 'portrait orientation')
   .option('-c, --config <path>', 'config file path')
   .action(captureCommand);
 
