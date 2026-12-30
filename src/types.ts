@@ -46,7 +46,8 @@ export const frameOptionsSchema = z.object({
   subtitleWeight: z.number().min(100).max(900).default(500),
   titleSpacing: z.number().default(0),
   subtitleSpacing: z.number().default(0),
-  fontFamily: z.string().default(`'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`),
+  // No system-ui: on macOS it resolves to San Francisco, which librsvg draws with overlapping letters
+  fontFamily: z.string().default(`'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif`),
   titleLineHeight: z.number().default(1.15),
   autoFitTitle: z.boolean().default(false),
   shadow: z.boolean().default(true),

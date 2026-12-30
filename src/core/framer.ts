@@ -507,8 +507,8 @@ function buildDeviceText(
 
   const titleSpacing = opts.titleSpacing * titleFontSize;
   const subtitleSpacing = opts.subtitleSpacing * subtitleFontSize;
-  const titleAttrs = `text-anchor="middle" font-size="${titleFontSize}" font-weight="${opts.titleWeight}" fill="${opts.titleColor}" font-family="${opts.fontFamily}" letter-spacing="${titleSpacing}" font-kerning="normal" text-rendering="geometricPrecision"`;
-  const subtitleAttrs = `text-anchor="middle" font-size="${subtitleFontSize}" font-weight="${opts.subtitleWeight}" fill="${opts.subtitleColor}" font-family="${opts.fontFamily}" letter-spacing="${subtitleSpacing}" font-kerning="normal" text-rendering="geometricPrecision"`;
+  const titleAttrs = `text-anchor="middle" font-size="${titleFontSize}" font-weight="${opts.titleWeight}" fill="${opts.titleColor}" font-family="${escapeXml(opts.fontFamily)}" letter-spacing="${titleSpacing}" font-kerning="normal" text-rendering="geometricPrecision"`;
+  const subtitleAttrs = `text-anchor="middle" font-size="${subtitleFontSize}" font-weight="${opts.subtitleWeight}" fill="${opts.subtitleColor}" font-family="${escapeXml(opts.fontFamily)}" letter-spacing="${subtitleSpacing}" font-kerning="normal" text-rendering="geometricPrecision"`;
 
   const subtitleLineH = Math.round(subtitleFontSize * SUBTITLE_LINE_HEIGHT);
 
@@ -748,14 +748,14 @@ function buildTextSvg(
   if (titleLines.length > 0) {
     const titleY = padY + Math.round(titleFontSize * 1.25);
     const ls = opts.titleSpacing * titleFontSize;
-    const titleAttrs = `text-anchor="middle" font-size="${titleFontSize}" font-weight="${opts.titleWeight}" fill="${opts.titleColor}" font-family="${opts.fontFamily}" letter-spacing="${ls}" font-kerning="normal" text-rendering="geometricPrecision"`;
+    const titleAttrs = `text-anchor="middle" font-size="${titleFontSize}" font-weight="${opts.titleWeight}" fill="${opts.titleColor}" font-family="${escapeXml(opts.fontFamily)}" letter-spacing="${ls}" font-kerning="normal" text-rendering="geometricPrecision"`;
     textElements += renderMultilineText(titleLines, cx, titleY, titleFontSize, opts.titleLineHeight, titleAttrs);
   }
 
   if (subtitleLines.length > 0) {
     const subtitleY = padY + titleH + Math.round(subtitleFontSize * 1.4);
     const ls = opts.subtitleSpacing * subtitleFontSize;
-    const subtitleAttrs = `text-anchor="middle" font-size="${subtitleFontSize}" font-weight="${opts.subtitleWeight}" fill="${opts.subtitleColor}" font-family="${opts.fontFamily}" letter-spacing="${ls}" font-kerning="normal" text-rendering="geometricPrecision"`;
+    const subtitleAttrs = `text-anchor="middle" font-size="${subtitleFontSize}" font-weight="${opts.subtitleWeight}" fill="${opts.subtitleColor}" font-family="${escapeXml(opts.fontFamily)}" letter-spacing="${ls}" font-kerning="normal" text-rendering="geometricPrecision"`;
     textElements += renderMultilineText(subtitleLines, cx, subtitleY, subtitleFontSize, SUBTITLE_LINE_HEIGHT, subtitleAttrs);
   }
 
