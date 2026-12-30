@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { createJiti } from 'jiti';
+import * as appshots from './index.js';
 import { configSchema, type AppShotsConfig } from './types.js';
 
 const CONFIG_FILES = [
@@ -37,11 +38,9 @@ async function parseConfigFile(filePath: string): Promise<AppShotsConfig> {
     return configSchema.parse(JSON.parse(raw));
   }
 
-  // For TS/JS files, use dynamic import
-  // tsup bundles for ESM, so we can use import() directly
-  const fileUrl = pathToFileURL(filePath).href;
-  const mod = await import(fileUrl);
-  const raw = mod.default ?? mod;
+  // Under npx, configs can't resolve 'appshots' from the user's folder, so provide it ourselves
+  const jiti = createJiti(import.meta.url, { virtualModules: { appshots } });
+  const raw = await jiti.import(filePath, { default: true });
   return configSchema.parse(raw);
 }
 
