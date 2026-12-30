@@ -153,7 +153,7 @@ export default defineConfig({
     subtitleWeight: 500,
     titleSpacing: 0,
     titleLineHeight: 1.15,
-    fontFamily: "'Inter', system-ui, sans-serif",
+    fontFamily: "'Inter', sans-serif",
     autoFitTitle: true,
     shadow: true,
     frameColor: 'black',
@@ -216,7 +216,7 @@ Also supports `.js`, `.mjs`, and `.json` formats.
 | `--subtitle-spacing <ratio>` | Subtitle letter-spacing as ratio of font size | `0` |
 | `--title-color <color>` | Title text color (CSS color) | `#ffffff` |
 | `--subtitle-color <color>` | Subtitle text color (CSS color) | `rgba(255,255,255,0.7)` |
-| `--font-family <stack>` | CSS font-family stack | `'Inter', system-ui, …` |
+| `--font-family <stack>` | CSS font-family stack | `'Inter', -apple-system, …` |
 | `--title-line-height <number>` | Title line height | `1.15` |
 | `--auto-fit-title` | Shrink and word-wrap title to fit canvas width | — |
 | `--phone-scale <ratio>` | Phone width as ratio of canvas width (0.4–1.0) — overrides per-device default; only applies when device frame is rendered | per-device (`0.775` phones, `0.88` tablets) |
@@ -276,7 +276,7 @@ appshots frame screenshot.png --device iphone-6.9 \
 
 ### Font requirements
 
-appshots renders text via SVG, so the font must be installed on the host system. The default stack tries `Inter` first, then falls back to `system-ui` and platform fonts. To use a specific font:
+appshots renders text via SVG, so the font must be installed on the host system. The default stack tries `Inter` first, then falls back to platform fonts. To use a specific font:
 
 ```bash
 appshots frame screenshot.png --font-family "'SF Pro Display', sans-serif"

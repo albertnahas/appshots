@@ -187,7 +187,7 @@ describe('frameOptionsSchema defaults', () => {
 
   it('fontFamily defaults to Inter stack', () => {
     expect(opts.fontFamily).toContain('Inter');
-    expect(opts.fontFamily).toContain('system-ui');
+    expect(opts.fontFamily).not.toContain('system-ui');
   });
 
   it('accepts all new Phase 2 fields', () => {
