@@ -812,40 +812,29 @@ export function computeAutoFit(
   const step = Math.max(1, Math.round(canvasW * 0.005));
   const floorSize = Math.round(canvasW * 0.04);
 
+  const lines = splitLines(title);
   let fontSize = titleFontSize;
+  const fits = (line: string) => estimateTextWidth(line, fontSize, opts.titleWeight) <= availW;
 
-  // Shrink font until it fits or hits the floor
-  while (fontSize > floorSize && estimateTextWidth(title, fontSize, opts.titleWeight) > availW) {
+  // Shrink font until every line fits or hits the floor
+  while (fontSize > floorSize && !lines.every(fits)) {
     fontSize = Math.max(floorSize, fontSize - step);
   }
 
-  // If still too wide at floor, try word wrap
-  const words = title.split(' ');
-  if (words.length > 1 && estimateTextWidth(title, fontSize, opts.titleWeight) > availW) {
-    let bestSplit = Math.ceil(words.length / 2);
-    let bestDiff = Infinity;
-    let foundValid = false;
-    for (let i = 1; i < words.length; i++) {
-      const line1 = words.slice(0, i).join(' ');
-      const line2 = words.slice(i).join(' ');
-      if (
-        estimateTextWidth(line1, fontSize, opts.titleWeight) <= availW &&
-        estimateTextWidth(line2, fontSize, opts.titleWeight) <= availW
-      ) {
-        const diff = Math.abs(line1.length - line2.length);
-        if (!foundValid || diff < bestDiff) {
-          bestDiff = diff;
-          bestSplit = i;
-          foundValid = true;
-        }
-      }
-    }
-    return {
-      lines: [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')],
-      fontSize,
-    };
-  }
+  // Word-wrap the lines that are still too wide at the floor
+  return { lines: lines.flatMap((line) => (fits(line) ? [line] : wrapInTwo(line, fits))), fontSize };
+}
 
-  // No wrapping needed — return original lines (split on user-supplied breaks)
-  return { lines: splitLines(title), fontSize };
+// Split at the most balanced word boundary where both halves fit, or at the middle word if none does
+function wrapInTwo(line: string, fits: (line: string) => boolean): string[] {
+  const words = line.split(' ');
+  if (words.length === 1) return [line];
+
+  const splitAt = (i: number) => [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+  const imbalance = ([first, second]: string[]) => Math.abs(first.length - second.length);
+  const [best] = words.slice(1)
+    .map((_, i) => splitAt(i + 1))
+    .filter((halves) => halves.every(fits))
+    .sort((a, b) => imbalance(a) - imbalance(b));
+  return best ?? splitAt(Math.ceil(words.length / 2));
 }
