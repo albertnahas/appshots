@@ -143,6 +143,11 @@ describe('computeAutoFit', () => {
     expect(fontSize).toBe(80);
   });
 
+  it.each(['\n', '\\n'])('keeps explicit line breaks (%j) when wrapping a long title', (br) => {
+    const { lines } = computeAutoFit(`Plan meals${br}without any of the stress and guesswork`, 300, opts, 100);
+    expect(lines).toEqual(['Plan meals', 'without any of the', 'stress and guesswork']);
+  });
+
   it('respects custom padding in available width calculation', () => {
     const tightPaddingOpts = frameOptionsSchema.parse({ padding: 0.2 });
     const loosePaddingOpts = frameOptionsSchema.parse({ padding: 0.02 });
